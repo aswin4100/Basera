@@ -1,0 +1,12 @@
+<% layout("/layouts/boilerplate") %>
+<body>
+    <h1>Create new</h1>
+    <form method="POST" action="/listing">
+        Title : <input name = "listing[title]" type = "text"><br><br>
+        Description : <input name = "listing[description]" type = "text"><br><br>
+        Price : <input name = "listing[price]" type = "number"><br><br>
+        Location : <input name = "listing[location]" type = "text"><br><br>
+        Country : <input name = "listing[country]" type = "text"><br><br>
+        <button>submit</button>
+    </form>
+</body>

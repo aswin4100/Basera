@@ -1,0 +1,12 @@
+<% layout("/layouts/boilerplate") %>
+<body>
+    <h2>The listing</h2>
+    <p>Title : <%= listing.title %></p>
+    <p>Description : <%= listing.description %></p>
+    <p>Price : &#8377;<%= listing.price.toLocaleString("en-IN") %></p>
+    <p>location : <%= listing.location %></p>
+    <p>country : <%= listing.country %></p>
+    <br>
+        <a href="/listing/<%=listing._id%>/edit"><button>Edit</button><br><br>
+        <a href="/listing/<%=listing._id%>/delete"><button>Delete</button>
+</body>

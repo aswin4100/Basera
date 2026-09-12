@@ -1,0 +1,26 @@
+<% layout("/layouts/boilerplate") %>
+<body>
+    <h1>All Listings</h1>
+    <!-- <form method="GET" action="/listing/new">
+        <h4>Create new listing</h4>
+        <button>Click Here</button>
+    </form> -->
+    <a href = "/listings/<%=listing._id%>" class = "listing-link">
+        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
+        <% for(listing of listings){ %>
+    <div class="card col">
+  <img src="<%=listing.image.url%>" class="card-img-top" alt="Can't find image" style="height:20rem">
+  <div class="card-body">
+    <p><b><%= listing.title %></b></p>
+    <p>&#8377;<%= listing.price.toLocaleString("en-IN") %>/night</p>
+  </div>
+</div>
+        <% } %>
+    </div>
+    </a>
+    <ul>
+        <% for(listing of listings){ %>
+    <li><a href = "/listings/<%=listing._id%>"><%= listing.title %></a></li>
+        <% } %>
+    </ul>
+</body>

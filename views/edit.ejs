@@ -1,0 +1,11 @@
+<% layout("/layouts/boilerplate") %>
+<body>
+    <form method="POST" action="/listings/<%=listing._id%>?_method=PUT">
+        Title : <input name = "listing[title]" value = "<%=listing.title%>"><br><br>
+        Description : <input name = "listing[description]" value = "<%=listing.description%>"><br><br>
+        Price : <input name = "listing[price]" value = "<%=listing.price%>"><br><br>
+        Location : <input name = "listing[location]" value = "<%=listing.location%>"><br><br>
+        Country : <input name = "listing[country]" value = "<%=listing.country%>"><br><br>
+        <button>Submit</button>
+    </form>
+</body>
