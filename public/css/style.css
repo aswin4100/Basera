@@ -54,3 +54,11 @@
  .listing-link {
     text-decoration : none;
  }
+ .card-img-overlay:hover {
+   opacity: 0.2;
+   background-color: white;
+ }
+ .show-image{
+   height : 30vh;
+   
+ }

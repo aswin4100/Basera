@@ -2,11 +2,13 @@
 <body>
     <h1>Create new</h1>
     <form method="POST" action="/listing">
-        Title : <input name = "listing[title]" type = "text"><br><br>
-        Description : <input name = "listing[description]" type = "text"><br><br>
-        Price : <input name = "listing[price]" type = "number"><br><br>
-        Location : <input name = "listing[location]" type = "text"><br><br>
-        Country : <input name = "listing[country]" type = "text"><br><br>
-        <button>submit</button>
+        <div class="row">
+        <div class="mb-3 col-8"><label for="title" class="form-label">Title</label><input name = "listing[title]" type = "text" class="form-control"><br><br></div>
+        <div class="mb-3 col-8"><label for="description" class="form-label">description</label><input name = "listing[description]" type = "text"class="form-control"><br><br></div>
+        <div class="mb-3 col-8"><label for="price" class="form-label">price</label><input name = "listing[price]" type = "number" class="form-control"><br><br></div>
+        <div class="mb-3 col-8"><label for="location" class="form-label">location</label><input name = "listing[location]" type = "text" class="form-control"><br><br></div>
+        <div class="mb-3 col-8"><label for="country" class="form-label">country</label><input name = "listing[country]" type = "text" class="form-control"><br><br></div>
+        </div>
+        <button class="btn btn-dark">submit</button>
     </form>
 </body>
