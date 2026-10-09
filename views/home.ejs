@@ -1,23 +1,150 @@
 <% layout("/layouts/boilerplate") %>
-<body>
-    <br><br>
-    <h1>WanderLust</h1>
-    <h1>All Listings</h1>
-    <!-- <form method="GET" action="/listing/new">
-        <h4>Create new listing</h4>
-        <button>Click Here</button>
-    </form> -->
-        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
-        <% for(listing of listings){ %>
-    <div class="card col">
-            <a href = "/listings/<%=listing._id%>" class = "listing-link">
-  <img src="<%=listing.image.url%>" class="card-img-top" alt="Can't find image" style="height:20rem"></a>
-  <div class="card-body">
-    <p><b><%= listing.title %></b></p>
-    <p>&#8377;<%= listing.price.toLocaleString("en-IN") %>/night</p>
-  </div>
-</div>
-        <% } %>
+
+<div class="home-page">
+
+    <div class="category-section">
+
+        <div class="categories">
+
+            <div class="category active">
+                <i class="fa-solid fa-fire"></i>
+                <span>Trending</span>
+            </div>
+
+            <div class="category">
+                <i class="fa-solid fa-bed"></i>
+                <span>Rooms</span>
+            </div>
+
+            <div class="category">
+                <i class="fa-solid fa-city"></i>
+                <span>Iconic Cities</span>
+            </div>
+
+            <div class="category">
+                <i class="fa-solid fa-mountain"></i>
+                <span>Mountains</span>
+            </div>
+
+            <div class="category">
+                <i class="fa-solid fa-chess-rook"></i>
+                <span>Castles</span>
+            </div>
+
+            <div class="category">
+                <i class="fa-solid fa-person-swimming"></i>
+                <span>Amazing Pools</span>
+            </div>
+
+            <div class="category">
+                <i class="fa-solid fa-campground"></i>
+                <span>Camping</span>
+            </div>
+
+            <div class="category">
+                <i class="fa-solid fa-tractor"></i>
+                <span>Farms</span>
+            </div>
+
+            <div class="category">
+                <i class="fa-solid fa-snowflake"></i>
+                <span>Arctic</span>
+            </div>
+
+            <div class="category">
+                <i class="fa-solid fa-igloo"></i>
+                <span>Domes</span>
+            </div>
+
+            <div class="category">
+                <i class="fa-solid fa-sailboat"></i>
+                <span>Boats</span>
+            </div>
+
+        </div>
+
+
+        <div class="tax-toggle">
+            <span>Display total after taxes</span>
+
+            <label class="switch">
+                <input
+                    type="checkbox"
+                    id="flexSwitchCheckChecked"
+                >
+                <span class="slider"></span>
+            </label>
+        </div>
+
     </div>
-    </a>
-</body>
+
+
+
+    <div class="listing-grid">
+
+        <% for(let listing of listings){ %>
+
+            <div class="listing-card">
+
+                <a
+                    href="/listings/<%= listing._id %>"
+                    class="listing-link"
+                >
+
+                    <img
+                        src="<%= listing.image.url %>"
+                        class="listing-image"
+                        alt="<%= listing.title %>"
+                    >
+
+                </a>
+
+                <div class="listing-info">
+
+                    <p class="listing-title">
+                        <%= listing.title %>
+                    </p>
+
+                    <p class="listing-price">
+                        ₹<%= listing.price.toLocaleString("en-IN") %>
+                        <span>night</span>
+                    </p>
+
+                    <p class="tax-info">
+                        + 18% GST
+                    </p>
+
+                </div>
+
+            </div>
+
+        <% } %>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const taxSwitch =
+        document.getElementById("flexSwitchCheckChecked");
+
+    taxSwitch.addEventListener("change", () => {
+
+        const taxInfo =
+            document.querySelectorAll(".tax-info");
+
+        taxInfo.forEach(info => {
+
+            if (taxSwitch.checked) {
+                info.style.display = "inline";
+            } else {
+                info.style.display = "none";
+            }
+
+        });
+
+    });
+
+</script>

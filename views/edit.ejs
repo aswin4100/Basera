@@ -1,13 +1,15 @@
 <% layout("/layouts/boilerplate") %>
 <body>
-    <form method="POST" action="/listings/<%=listing._id%>?_method=PUT">
+    <form method="POST" action="/listings/<%=listing._id%>?_method=PUT" enctype="multipart/form-data">
         <div class="row form-control">
         <label for="title" class="form-label">Title : </label><input name = "listing[title]" value = "<%=listing.title%>"><br><br>
        <label for="description" class="form-label">Description : </label><input name = "listing[description]" value = "<%=listing.description%>"><br><br>
         <label for="price" class="form-label">Price : </label><input name = "listing[price]" value = "<%=listing.price%>"><br><br>
         <label for="location" class="form-label">Location : </label><input name = "listing[location]" value = "<%=listing.location%>"><br><br>
+        <label for="image" class="form-label">Upload New Image</label>
+        <input name="listing[image]" type="file" class="form-control" />
         <label for="country" class="form-label">Country : </label><input name = "listing[country]" value = "<%=listing.country%>"><br><br>
-        <div>
+        </div>
         <button class="btn btn-dark">Submit</button>
     </form>
 </body>

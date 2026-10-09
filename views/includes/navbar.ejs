@@ -1,24 +1,70 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom sticky-top">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/home"><i class="fa-solid fa-compass"></i></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link active"  href="/">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/listings">All Listings</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/listing/new">Add New Listing</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link disabled" aria-disabled="true">Disabled</a>
-        </li>
-      </ul>
+<nav class="main-navbar">
+
+    <!-- LEFT -->
+    <div class="navbar-left">
+
+        <a href="/listings" class="brand">
+            <i class="fa-regular fa-compass"></i>
+            <span>Wanderlust</span>
+        </a>
+
+        <a href="/listings" class="nav-link">
+            Explore
+        </a>
+
+        <a href="/listings/new" class="nav-link">
+            Add New Listing
+        </a>
+
     </div>
-  </div>
+
+
+    <!-- CENTER SEARCH -->
+    <form class="search-bar" action="/listings" method="GET">
+
+        <input
+            type="text"
+            name="title"
+            placeholder="Search destinations"
+        >
+
+        <button type="submit">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Search
+        </button>
+
+    </form>
+
+
+    <!-- RIGHT -->
+    <div class="navbar-right">
+
+        <a href="/listings/new" class="host-link">
+            Airbnb your home
+        </a>
+
+        <% if (!currentUser) { %>
+
+            <a href="/signup" class="auth-link">
+                Sign up
+            </a>
+
+            <a href="/login" class="auth-link">
+                Log in
+            </a>
+
+        <% } else { %>
+
+            <span class="user-name">
+                Hi, <%= currentUser.username %>
+            </span>
+
+            <a href="/logout" class="auth-link">
+                Log out
+            </a>
+
+        <% } %>
+
+    </div>
+
 </nav>

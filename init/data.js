@@ -348,6 +348,5 @@ const sampleListings = [
     country: "Costa Rica",
   },
 ];
-console.log("I am data .js");
 
 module.exports = { data: sampleListings };
