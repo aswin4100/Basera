@@ -42,7 +42,7 @@ export default function Home() {
 
       try {
         if (aiMode && query.trim()) {
-          const res = await api.post("/ai/semantic-search", {
+          const res = await api.post("/api/ai/semantic-search", {
             query: query.trim(),
             limit: 12,
           });
@@ -58,7 +58,7 @@ export default function Home() {
           if (maxPrice !== "" && Number(maxPrice) > 0) params.maxPrice = maxPrice;
           if (guests !== "" && Number(guests) > 0) params.guests = guests;
 
-          const res = await api.get("/listings", { params });
+          const res = await api.get("/api/listings", { params });
           if (!active) return;
           setListings(res.data.listings || []);
           setTotal(res.data.total || 0);

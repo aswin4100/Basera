@@ -16,10 +16,17 @@ const bookingsRouter = require("./routes/bookings.js");
 const aiRouter = require("./routes/ai.js");
 
 const app = express();
+app.set("trust proxy", 1);
+
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
 app.use(
     cors({
-        origin: "http://localhost:5173",
+        origin:
+            allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
         credentials: true,
     })
 );

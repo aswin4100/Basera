@@ -25,8 +25,8 @@ export default function Dashboard() {
     setError("");
     try {
       const [myRes, hostRes] = await Promise.all([
-        api.get("/bookings/my"),
-        api.get("/bookings/host"),
+        api.get("/api/bookings/my"),
+        api.get("/api/bookings/host"),
       ]);
       setMyBookings(myRes.data.bookings || []);
       setHostBookings(hostRes.data.bookings || []);
@@ -44,7 +44,7 @@ export default function Dashboard() {
   const handleCancel = async (bookingId) => {
     setCancellingId(bookingId);
     try {
-      await api.patch(`/bookings/${bookingId}/cancel`);
+      await api.patch(`/api/bookings/${bookingId}/cancel`);
       await fetchBookings();
     } catch (err) {
       alert(err.response?.data?.error || "Unable to cancel booking.");

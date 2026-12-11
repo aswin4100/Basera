@@ -11,7 +11,7 @@ export function AuthProvider({ children }) {
     let active = true;
     async function fetchCurrentUser() {
       try {
-        const res = await api.get("/auth/me");
+        const res = await api.get("/api/auth/me");
         if (active) {
           setUser(res.data.user || null);
         }
@@ -32,19 +32,19 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (credentials) => {
-    const res = await api.post("/auth/login", credentials);
+    const res = await api.post("/api/auth/login", credentials);
     setUser(res.data.user);
     return res.data.user;
   };
 
   const signup = async (payload) => {
-    const res = await api.post("/auth/signup", payload);
+    const res = await api.post("/api/auth/signup", payload);
     setUser(res.data.user);
     return res.data.user;
   };
 
   const logout = async () => {
-    await api.post("/auth/logout");
+    await api.post("/api/auth/logout");
     setUser(null);
   };
 

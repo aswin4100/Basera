@@ -32,7 +32,7 @@ export default function ConciergeWidget() {
     setLoading(true);
 
     try {
-      const res = await api.post("/ai/concierge", {
+      const res = await api.post("/api/ai/concierge", {
         message: trimmed,
         history: historyPayload,
       });

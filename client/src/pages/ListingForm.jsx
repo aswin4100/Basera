@@ -27,7 +27,7 @@ export default function ListingForm({ mode = "create" }) {
     let active = true;
     async function loadListing() {
       try {
-        const res = await api.get(`/listings/${id}`);
+        const res = await api.get(`/api/listings/${id}`);
         if (!active) return;
         const item = res.data.listing;
         setForm({
@@ -76,12 +76,12 @@ export default function ListingForm({ mode = "create" }) {
       }
 
       if (isEdit) {
-        await api.put(`/listings/${id}`, formData, {
+        await api.put(`/api/listings/${id}`, formData, {
           headers: { "Content-Type": "multipart/form-data" },
         });
         navigate(`/listings/${id}`);
       } else {
-        const res = await api.post("/listings", formData, {
+        const res = await api.post("/api/listings", formData, {
           headers: { "Content-Type": "multipart/form-data" },
         });
         navigate(`/listings/${res.data.listing._id}`);

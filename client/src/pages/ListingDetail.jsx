@@ -46,7 +46,7 @@ export default function ListingDetail() {
 
   const fetchListing = async () => {
     try {
-      const res = await api.get(`/listings/${id}`);
+      const res = await api.get(`/api/listings/${id}`);
       setListing(res.data.listing);
       setError("");
     } catch (err) {
@@ -59,7 +59,7 @@ export default function ListingDetail() {
   const fetchInsights = async () => {
     setInsightsLoading(true);
     try {
-      const res = await api.get(`/listings/${id}/insights`);
+      const res = await api.get(`/api/listings/${id}/insights`);
       setInsights(res.data.summary || null);
       setInsightsMessage(res.data.message || "");
     } catch {
@@ -95,7 +95,7 @@ export default function ListingDetail() {
   const handleDeleteListing = async () => {
     if (!window.confirm("Delete this listing permanently?")) return;
     try {
-      await api.delete(`/listings/${id}`);
+      await api.delete(`/api/listings/${id}`);
       navigate("/");
     } catch (err) {
       alert(err.response?.data?.error || "Failed to delete listing");
@@ -119,7 +119,7 @@ export default function ListingDetail() {
 
     setBookingLoading(true);
     try {
-      await api.post("/bookings", {
+      await api.post("/api/bookings", {
         listingId: id,
         checkIn,
         checkOut,
@@ -147,7 +147,7 @@ export default function ListingDetail() {
 
     setReviewLoading(true);
     try {
-      await api.post(`/listings/${id}/reviews`, {
+      await api.post(`/api/listings/${id}/reviews`, {
         rating: Number(rating),
         comment: comment.trim(),
       });
@@ -164,7 +164,7 @@ export default function ListingDetail() {
 
   const handleDeleteReview = async (reviewId) => {
     try {
-      await api.delete(`/listings/${id}/reviews/${reviewId}`);
+      await api.delete(`/api/listings/${id}/reviews/${reviewId}`);
       await fetchListing();
       await fetchInsights();
     } catch (err) {
