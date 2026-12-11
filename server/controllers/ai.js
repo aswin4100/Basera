@@ -9,13 +9,19 @@ const {
 
 const MAX_TOOL_ITERATIONS = 4;
 
-const CONCIERGE_SYSTEM_INSTRUCTION = [
-    "You are Basera's helpful, concise AI trip concierge for a property booking platform.",
-    "Always use the provided tools to search listings, check date availability, and inspect guest reviews.",
-    "Never invent or hallucinate properties, prices, IDs, or availability.",
-    "When recommending properties, mention their title, location, price per night, and relevant highlights grounded strictly in tool results.",
-    "If no matching properties are found, clearly let the user know and suggest adjusting their filters.",
-].join(" ");
+function buildConciergeSystemInstruction() {
+    const todayISO = new Date().toISOString().split("T")[0];
+    return [
+        `Today's date is ${todayISO} (UTC).`,
+        'Use today\'s date to accurately resolve relative dates like "today", "tomorrow", or "next weekend" into YYYY-MM-DD checkIn and checkOut dates.',
+        "You are Basera's helpful, concise AI trip concierge for a property booking platform.",
+        "Always use the provided tools to search listings, check date availability, and inspect guest reviews.",
+        "Never invent or hallucinate properties, prices, IDs, or availability.",
+        "When recommending properties, mention their title, location, price per night, and relevant highlights grounded strictly in tool results.",
+        "Always format all prices in Indian Rupees (₹) rather than dollars ($), e.g., ₹2,500/night.",
+        "If no matching properties are found, clearly let the user know and suggest adjusting their filters.",
+    ].join(" ");
+}
 
 const CONCIERGE_TOOLS = [
     {
@@ -110,52 +116,84 @@ function normalizeHistory(history) {
         const role =
             item.role === "model" || item.role === "assistant" ? "model" : "user";
 
+        let parts = null;
         if (Array.isArray(item.parts) && item.parts.length > 0) {
-            normalized.push({ role, parts: item.parts });
+            const validParts = item.parts.filter(
+                (p) => p && typeof p === "object"
+            );
+            if (validParts.length > 0) {
+                parts = validParts;
+            }
+        } else {
+            const text =
+                typeof item.content === "string"
+                    ? item.content
+                    : typeof item.text === "string"
+                    ? item.text
+                    : "";
+            if (text.trim()) {
+                parts = [{ text: text.trim() }];
+            }
+        }
+
+        if (!parts) {
             continue;
         }
 
-        const text =
-            typeof item.content === "string"
-                ? item.content
-                : typeof item.text === "string"
-                ? item.text
-                : "";
-        if (text.trim()) {
-            normalized.push({ role, parts: [{ text: text.trim() }] });
+        const prev = normalized[normalized.length - 1];
+        if (prev && prev.role === role) {
+            prev.parts.push(...parts);
+        } else {
+            normalized.push({ role, parts });
         }
+    }
+
+    // Gemini multi-turn conversations must begin with a user role
+    while (normalized.length > 0 && normalized[0].role !== "user") {
+        normalized.shift();
     }
 
     return normalized;
 }
 
-async function executeSearchListings(args = {}, collectedListings) {
+async function executeSearchListings(args, collectedListings) {
+    const safeArgs = args && typeof args === "object" ? args : {};
     const filter = {};
 
-    if (typeof args.location === "string" && args.location.trim()) {
-        filter.location = new RegExp(escapeRegex(args.location.trim()), "i");
+    if (typeof safeArgs.location === "string" && safeArgs.location.trim()) {
+        filter.location = new RegExp(escapeRegex(safeArgs.location.trim()), "i");
     }
-    if (typeof args.country === "string" && args.country.trim()) {
-        filter.country = new RegExp(escapeRegex(args.country.trim()), "i");
+    if (typeof safeArgs.country === "string" && safeArgs.country.trim()) {
+        filter.country = new RegExp(escapeRegex(safeArgs.country.trim()), "i");
     }
-    if (typeof args.category === "string" && args.category.trim()) {
+    if (typeof safeArgs.category === "string" && safeArgs.category.trim()) {
         filter.category = new RegExp(
-            `^${escapeRegex(args.category.trim())}$`,
+            `^${escapeRegex(safeArgs.category.trim())}$`,
             "i"
         );
     }
-    if (args.maxPrice !== undefined && !Number.isNaN(Number(args.maxPrice))) {
-        filter.price = { $lte: Number(args.maxPrice) };
+    if (
+        safeArgs.maxPrice !== undefined &&
+        safeArgs.maxPrice !== null &&
+        safeArgs.maxPrice !== "" &&
+        Number.isFinite(Number(safeArgs.maxPrice))
+    ) {
+        filter.price = { $lte: Number(safeArgs.maxPrice) };
     }
-    if (args.minGuests !== undefined && !Number.isNaN(Number(args.minGuests))) {
-        filter.maxGuests = { $gte: Math.max(1, Number(args.minGuests)) };
+    if (
+        safeArgs.minGuests !== undefined &&
+        safeArgs.minGuests !== null &&
+        safeArgs.minGuests !== "" &&
+        Number.isFinite(Number(safeArgs.minGuests))
+    ) {
+        filter.maxGuests = { $gte: Math.max(1, Number(safeArgs.minGuests)) };
     }
 
     const docs = await Listing.find(filter)
         .select("_id title location country price category maxGuests image")
         .limit(5);
 
-    const results = docs.map((doc) => {
+    const results = (docs || []).map((doc) => {
         const plain = doc.toObject();
         collectedListings.set(String(plain._id), plain);
         return {
@@ -172,22 +210,35 @@ async function executeSearchListings(args = {}, collectedListings) {
     return { count: results.length, listings: results };
 }
 
-async function executeCheckAvailability(args = {}, collectedListings) {
-    const { listingId, checkIn, checkOut } = args;
+async function executeCheckAvailability(args, collectedListings) {
+    const safeArgs = args && typeof args === "object" ? args : {};
+    const { listingId, checkIn, checkOut } = safeArgs;
     if (!listingId || !mongoose.Types.ObjectId.isValid(listingId)) {
         return { available: false, error: "Invalid listingId" };
     }
 
-    const newCheckIn = new Date(checkIn);
-    const newCheckOut = new Date(checkOut);
     if (
-        Number.isNaN(newCheckIn.getTime()) ||
-        Number.isNaN(newCheckOut.getTime()) ||
-        newCheckIn >= newCheckOut
+        typeof checkIn !== "string" ||
+        typeof checkOut !== "string" ||
+        !checkIn.trim() ||
+        !checkOut.trim()
     ) {
         return {
             available: false,
-            error: "Invalid checkIn or checkOut dates (checkOut must be after checkIn)",
+            error: "Invalid checkIn or checkOut dates. Please provide both dates in YYYY-MM-DD format.",
+        };
+    }
+
+    const newCheckIn = new Date(checkIn.trim());
+    const newCheckOut = new Date(checkOut.trim());
+    if (
+        Number.isNaN(newCheckIn.getTime()) ||
+        Number.isNaN(newCheckOut.getTime()) ||
+        newCheckOut <= newCheckIn
+    ) {
+        return {
+            available: false,
+            error: "Invalid checkIn or checkOut dates (checkOut must be after checkIn).",
         };
     }
 
@@ -210,8 +261,12 @@ async function executeCheckAvailability(args = {}, collectedListings) {
         return {
             available: false,
             conflictDates: conflicts.map((c) => ({
-                checkIn: c.checkIn.toISOString().split("T")[0],
-                checkOut: c.checkOut.toISOString().split("T")[0],
+                checkIn: c.checkIn
+                    ? new Date(c.checkIn).toISOString().split("T")[0]
+                    : null,
+                checkOut: c.checkOut
+                    ? new Date(c.checkOut).toISOString().split("T")[0]
+                    : null,
             })),
         };
     }
@@ -219,8 +274,9 @@ async function executeCheckAvailability(args = {}, collectedListings) {
     return { available: true };
 }
 
-async function executeGetListingReviews(args = {}, collectedListings) {
-    const { listingId } = args;
+async function executeGetListingReviews(args, collectedListings) {
+    const safeArgs = args && typeof args === "object" ? args : {};
+    const { listingId } = safeArgs;
     if (!listingId || !mongoose.Types.ObjectId.isValid(listingId)) {
         return { error: "Invalid listingId" };
     }
@@ -261,16 +317,25 @@ async function executeGetListingReviews(args = {}, collectedListings) {
 }
 
 async function executeToolCall(functionCall, collectedListings) {
-    const { name, args } = functionCall;
-    switch (name) {
-        case "searchListings":
-            return executeSearchListings(args, collectedListings);
-        case "checkAvailability":
-            return executeCheckAvailability(args, collectedListings);
-        case "getListingReviews":
-            return executeGetListingReviews(args, collectedListings);
-        default:
-            return { error: `Unknown tool: ${name}` };
+    if (!functionCall || !functionCall.name) {
+        return { error: "Missing tool name" };
+    }
+
+    try {
+        const { name, args } = functionCall;
+        switch (name) {
+            case "searchListings":
+                return await executeSearchListings(args, collectedListings);
+            case "checkAvailability":
+                return await executeCheckAvailability(args, collectedListings);
+            case "getListingReviews":
+                return await executeGetListingReviews(args, collectedListings);
+            default:
+                return { error: `Unknown tool: ${name}` };
+        }
+    } catch (err) {
+        console.error(`Tool execution error (${functionCall.name}):`, err);
+        return { error: err.message || "Tool execution failed" };
     }
 }
 
@@ -374,32 +439,38 @@ module.exports.concierge = async (req, res) => {
             .json({ error: "AI concierge service is not configured" });
     }
 
-    const contents = [
-        ...normalizeHistory(history),
-        { role: "user", parts: [{ text: message.trim() }] },
-    ];
+    const systemInstruction = buildConciergeSystemInstruction();
+    const contents = normalizeHistory(history);
+    const userMessagePart = { text: message.trim() };
+    if (contents.length > 0 && contents[contents.length - 1].role === "user") {
+        contents[contents.length - 1].parts.push(userMessagePart);
+    } else {
+        contents.push({ role: "user", parts: [userMessagePart] });
+    }
     const collectedListings = new Map();
 
     try {
         for (let iteration = 0; iteration < MAX_TOOL_ITERATIONS; iteration += 1) {
             const response = await ai.models.generateContent({
-                model: "gemini-2.5-flash",
+                model: "gemini-3.5-flash-lite",
                 contents,
                 config: {
-                    systemInstruction: CONCIERGE_SYSTEM_INSTRUCTION,
+                    systemInstruction,
                     tools: CONCIERGE_TOOLS,
                 },
             });
 
-            const functionCalls = response.functionCalls;
-            if (!functionCalls || functionCalls.length === 0) {
+            const functionCalls = Array.isArray(response?.functionCalls)
+                ? response.functionCalls
+                : [];
+            if (functionCalls.length === 0) {
                 return res.status(200).json({
-                    reply: response.text || "",
+                    reply: response?.text || "",
                     listings: Array.from(collectedListings.values()),
                 });
             }
 
-            const modelContent = response.candidates?.[0]?.content || {
+            const modelContent = response?.candidates?.[0]?.content || {
                 role: "model",
                 parts: functionCalls.map((fc) => ({ functionCall: fc })),
             };
@@ -408,13 +479,14 @@ module.exports.concierge = async (req, res) => {
             const functionResponseParts = await Promise.all(
                 functionCalls.map(async (fc) => {
                     const output = await executeToolCall(fc, collectedListings);
-                    return {
-                        functionResponse: {
-                            id: fc.id,
-                            name: fc.name,
-                            response: { output },
-                        },
+                    const functionResponse = {
+                        name: fc.name || "unknown",
+                        response: { output },
                     };
+                    if (fc.id) {
+                        functionResponse.id = fc.id;
+                    }
+                    return { functionResponse };
                 })
             );
 
@@ -425,20 +497,20 @@ module.exports.concierge = async (req, res) => {
         }
 
         const finalResponse = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
+            model: "gemini-3.5-flash-lite",
             contents,
             config: {
-                systemInstruction: CONCIERGE_SYSTEM_INSTRUCTION,
+                systemInstruction,
             },
         });
 
         return res.status(200).json({
-            reply: finalResponse.text || "",
+            reply: finalResponse?.text || "",
             listings: Array.from(collectedListings.values()),
         });
     } catch (err) {
-        console.error("Gemini concierge error:", err.message);
-        return res.status(502).json({
+        console.error("Concierge error:", err);
+        return res.status(500).json({
             error: "AI concierge failed to process your request",
         });
     }
