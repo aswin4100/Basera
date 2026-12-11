@@ -12,6 +12,8 @@ const ExpressError = require("./utils/ExpressError");
 const listingsRouter = require("./routes/listing.js");
 const reviewsRouter = require("./routes/reviews.js");
 const userRouter = require("./routes/user.js");
+const bookingsRouter = require("./routes/bookings.js");
+const aiRouter = require("./routes/ai.js");
 
 const app = express();
 
@@ -28,6 +30,8 @@ app.use(cookieParser());
 app.use("/api/auth", userRouter);
 app.use("/api/listings", listingsRouter);
 app.use("/api/listings/:id/reviews", reviewsRouter);
+app.use("/api/bookings", bookingsRouter);
+app.use("/api/ai", aiRouter);
 
 app.use((req, res, next) => {
     next(new ExpressError(404, "Route not found"));

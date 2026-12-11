@@ -30,6 +30,8 @@ router
         wrapAsync(listingController.createListing)
     );
 
+router.get("/:id/insights", wrapAsync(listingController.getInsights));
+
 router
     .route("/:id")
     .get(wrapAsync(listingController.show))

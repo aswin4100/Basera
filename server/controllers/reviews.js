@@ -21,6 +21,7 @@ module.exports.createReview = async (req, res) => {
     });
 
     listing.reviews.push(newReview);
+    listing.aiReviewSummary = null;
     await newReview.save();
     await listing.save();
     await newReview.populate("author", "username");
@@ -48,7 +49,10 @@ module.exports.deleteReview = async (req, res) => {
             .json({ error: "You don't have permission to delete this review" });
     }
 
-    await Listing.findByIdAndUpdate(id, { $pull: { reviews: reviewId } });
+    await Listing.findByIdAndUpdate(id, {
+        $pull: { reviews: reviewId },
+        $set: { aiReviewSummary: null },
+    });
     await Review.findByIdAndDelete(reviewId);
 
     return res.status(200).json({ message: "Review deleted successfully" });
