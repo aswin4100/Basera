@@ -8,8 +8,8 @@ cloudinary.config({
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
-    folder: 'wanderLust_DEV',
-    allowed_formats : ["png","jpg","jpeg"], // supports promises as well
+    folder: 'basera_dev',
+    allowed_formats : ["png","jpg","jpeg"],
   },
 });
 module.exports = {
